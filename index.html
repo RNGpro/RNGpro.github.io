@@ -567,7 +567,7 @@
       <p class="medium">Total hearts: <span id="totalhearts">0</span> ❤️</p>
       <p class="medium">Total poems: <span id="totalpoems">0</span> poem(s) (<span id="poemspercent">0</span>%)</p>
       <h2 class="large">Badge Collection</h2>
-      <p id="badge-stats" class="medium">0 total badge awards • 0 unique badges</p>
+      <p id="badge-stats" class="medium">0 total badges, 0 unique</p>
       <div id="badge-collection" class="badges"><p id="badge-empty">Load a profile to see its badges!</p></div>
       <hr>
       <h2 class="large">Roll History</h2>
@@ -1133,11 +1133,21 @@
         collection.innerHTML = sorted.map(([key, count]) => {
           const meta = emojis[key];
           if (!meta) return "";
-          const rarity = meta.ep >= 10000000 ? "mythic" : meta.ep >= 1000000 ? "anomaly" :
-            meta.ep >= 100000 ? "epic" : meta.ep >= 10000 ? "rare" :
-            meta.ep >= 1000 ? "uncommon" : "common";
-          return `<span class="badge ${rarity} collection-badge" title="${meta.name} x${count.toLocaleString()}">
-            ${meta.name}<span class="badge-count">×${count.toLocaleString()}</span>
+          const rarity = meta.ep >= 10000000 ? "mythic" : meta.ep >= 1000000 ? "anomaly" : meta.ep >= 100000 ? "epic" : meta.ep >= 10000 ? "rare" : meta.ep >= 1000 ? "uncommon" : "common";
+          let level = 0;
+          let threshold = 1;
+          let prev = 1;
+          let curr = 1;
+          while (count >= threshold) {
+            level += 1;
+            threshold += curr;
+            [prev, curr] = [curr, prev + curr];
+          }
+          const stars = level < 6 ? "★".repeat(level) : `★×${level}`;
+          const percent = data.length ? (count / data.length * 100).toFixed(5) : "0.00000";
+          const tooltip = `${meta.name} x${count.toLocaleString()} - ${percent}% of rolls`;
+          return `<span class="badge ${rarity} collection-badge" title="${tooltip}">
+            ${meta.name}<span class="badge-count">${stars}</span>
           </span>`;
         }).join("");
       }
