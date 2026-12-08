@@ -449,7 +449,7 @@
         padding: 0.75rem 0;
       }
       .collection-badge {
-        cursor: help;
+        cursor: default;
         align-items: center;
         font-family: "Inter", sans-serif;
         font-size: 0.8rem;
@@ -565,15 +565,15 @@
       <p class="medium">Total hearts: <span id="totalhearts">0</span> ❤️</p>
       <p class="medium">Total poems: <span id="totalpoems">0</span> poem(s) (<span id="poemspercent">0</span>%)</p>
       <h2 class="large">Badges</h2>
-      <p id="badge-stats" class="medium">0 total badges, 0 unique</p>
+      <p id="badge-stats" class="medium">??? total badges, ?? unique</p>
       <div id="badge-collection" class="badges"><p id="badge-empty">Load a profile to see its badges!</p></div>
       <hr>
       <h2 class="large">Roll History</h2>
       <select class="medium" id="sort" style="background-color: #000; color: #fff;">
         <option value="latest">Latest</option>
         <option value="earliest">Earliest</option>
-        <option value="lowest">Lowest EP</option>
         <option value="highest">Highest EP</option>
+        <option value="lowest">Lowest EP</option>
         <option value="most">Most Badges</option>
         <option value="least">Least Badges</option>
         <option value="hearted">Most hearted</option>
@@ -768,15 +768,15 @@
           // 4 consecutive numbers + others
           if (s=="78910" || s=="10987" || s=="891011" || s=="111098") {badges.push("4 consecutive numbers"); cnums += 25000025;}
           if (("0123456789".includes(s) || "9876543210".includes(s)) && length == 6) {badges.push("sequence (6)"); cnums += 11111122;}
-          if ("0123456789".includes(s) && length > 1) {if (!badges.includes("sequence (6)")) {badges.push("cascade"); cnums += 3333337;}}
-          if ("9876543210".includes(s) && length > 1) {if (!badges.includes("sequence (6)")) {badges.push("waterfall"); cnums += 2857146;}}
-          if (s.includes("78910") || s.includes("10987")) {if (!badges.includes("4 consecutive numbers")) {badges.push("4 consecutive numbers (contains)"); cnums += 2631582;}}
-          if (s.includes("7") && s.includes("8") && s.includes("9") && s.includes("10") && length == 5) {if (!badges.includes("4 consecutive numbers")) {badges.push("4 consecutive numbers (scrambled)"); cnums += 2272730;}}
-          if (s.includes("8") && s.includes("9") && s.includes("10") && s.includes("11") && length == 6 && !(s.includes("110")&&!s.includes("1110"))) {if (!badges.includes("4 consecutive numbers")) {badges.push("4 consecutive numbers (scrambled)"); cnums += 2272730;}}
-          if (s.split("").every((d, i, a) => i < 2 || d-a[i-1] == a[1]-a[0]) && length > 2) {if (!badges.includes("sequence (6)") && !badges.includes("cascade") && !badges.includes("waterfall")) {badges.push("even spacing"); cnums += 862070;}}
+          if ("0123456789".includes(s) && length > 1) {if (true) {badges.push("cascade"); cnums += 3333337;}}
+          if ("9876543210".includes(s) && length > 1) {if (true) {badges.push("waterfall"); cnums += 2857146;}}
+          if (s.includes("78910") || s.includes("10987")) {if (true) {badges.push("4 consecutive numbers (contains)"); cnums += 2631582;}}
+          if (s.includes("7") && s.includes("8") && s.includes("9") && s.includes("10") && length == 5) {if (true) {badges.push("4 consecutive numbers (scrambled)"); cnums += 2272730;}}
+          if (s.includes("8") && s.includes("9") && s.includes("10") && s.includes("11") && length == 6 && !(s.includes("110")&&!s.includes("1110"))) {if (true) {badges.push("4 consecutive numbers (scrambled)"); cnums += 2272730;}}
+          if (s.split("").every((d, i, a) => i < 2 || d-a[i-1] == a[1]-a[0]) && length > 2) {if (true && true && true) {badges.push("even spacing"); cnums += 862070;}}
           // 3 consecutive numbers
           // 2 digits
-          if (!badges.includes("4 consecutive numbers") && !badges.includes("4 consecutive numbers (contains)") && !badges.includes("4 consecutive numbers (scrambled)")) {
+          if (true && true && true) {
             if (length == 6) {
               const sorted = [a,b,c].sort();
               if (sorted[1]-sorted[0]==1 && sorted[2]-sorted[1]==1 && sorted[0][0]!="0" && sorted[1][0]!="0" && sorted[2][0]!="0") {
@@ -787,35 +787,35 @@
             // 1 digit
             if (s=="8910" || s=="91011" || s=="11109" || s=="1098") {badges.push("3 consecutive numbers"); cnums += 555556;}
             if (s=="8109" || s=="9810" || s=="9108" || s=="1089" || s=="91110" || s=="10911" || s=="10119" || s=="11910") {badges.push("3 consecutive numbers (scrambled)"); cnums += 277778;}
-            if (s.includes("8910") || s.includes("91011") || s.includes("11109") || s.includes("1098")) {if (!badges.includes("3 consecutive numbers")) {badges.push("3 consecutive numbers (contains)"); cnums += 157978;}}
+            if (s.includes("8910") || s.includes("91011") || s.includes("11109") || s.includes("1098")) {if (true) {badges.push("3 consecutive numbers (contains)"); cnums += 157978;}}
           }
   
           // crescendo
           if (Crescendo()) cnums += 208334;
   
           // 2 consecutive numbers + others
-          if (s.split("").every((d, i, a) => i < 2 || Math.abs(d-a[i-1]) == Math.abs(a[1]-a[0])) && length > 2) {if (!badges.includes("sequence (6)") && !badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("even spacing") && !badges.includes("crescendo")) {badges.push("even spacing (absolute)"); cnums += 90992;}}
+          if (s.split("").every((d, i, a) => i < 2 || Math.abs(d-a[i-1]) == Math.abs(a[1]-a[0])) && length > 2) {if (true && true && true && true && true) {badges.push("even spacing (absolute)"); cnums += 90992;}}
           // exact
           if ((Math.abs(s.slice(0,3)-s.slice(3,6)) == 1) && s[0] != "0" && s[3] != "0" && length == 6) {badges.push("2 consecutive numbers"); cnums += 50505;}
-          if ((Math.abs(s.slice(0,2)-s.slice(2,4)) == 1) && s[0] != "0" && s[2] != "0" && length == 4) {if (!badges.includes("2 consecutive numbers")) {badges.push("2 consecutive numbers"); cnums = 50505;}}
-          if (s=="910" || s=="109" || s=="99100" || s=="10099") {if (!badges.includes("2 consecutive numbers")) {badges.push("2 consecutive numbers"); cnums += 50505;}}
-          if ([...s].every((d, i, a) => i == 0 || Math.abs(d-a[i-1])<2) && length > 1) {if (!badges.includes("sequence (6)") && !badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("crescendo") && !badges.includes("even spacing") && !badges.includes("even spacing (absolute)")) {badges.push("turtle"); cnums += 36049;}}
-          if ((/0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210/gi).test(s)) {if (!badges.includes("sequence (6)") && !badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("crescendo") && !badges.includes("even spacing") && !badges.includes("even spacing (absolute)") && !badges.includes("turtle")) {badges.push("sequence (4)"); cnums += 25907;}}
-          if ("0123456789".includes(sorted.join("")) && length > 1) {if (!badges.includes("sequence (6)") && !badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("sequence (4)")) {badges.push("scramble"); cnums += 22722;}}
+          if ((Math.abs(s.slice(0,2)-s.slice(2,4)) == 1) && s[0] != "0" && s[2] != "0" && length == 4) {if (true) {badges.push("2 consecutive numbers"); cnums = 50505;}}
+          if (s=="910" || s=="109" || s=="99100" || s=="10099") {if (true) {badges.push("2 consecutive numbers"); cnums += 50505;}}
+          if ([...s].every((d, i, a) => i == 0 || Math.abs(d-a[i-1])<2) && length > 1) {if (true && true && true && true && true && true) {badges.push("turtle"); cnums += 36049;}}
+          if ((/0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210/gi).test(s)) {if (true && true && true && true && true && true && true) {badges.push("sequence (4)"); cnums += 25907;}}
+          if ("0123456789".includes(sorted.join("")) && length > 1) {if (true && true && true && true) {badges.push("scramble"); cnums += 22722;}}
           // metronome
-          if (!badges.includes("sequence (6)") && !badges.includes("4 consecutive numbers") && !badges.includes("4 consecutive numbers (contains)") && !badges.includes("4 consecutive numbers (scrambled)") && !badges.includes("3 consecutive numbers") && !badges.includes("3 consecutive numbers (contains)") && !badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("even spacing") && !badges.includes("even spacing (absolute)") && !badges.includes("sequence (4)") && !badges.includes("turtle") && !badges.includes("scramble") && Metronome()) cnums += 17784;
-          if ((/012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210/gi).test(s)) {if (!badges.includes("sequence (6)") && !badges.includes("sequence (4)") && !badges.includes("turtle") && !badges.includes("scramble")) {if (!badges.includes("cascade") && !badges.includes("waterfall") && !badges.includes("even spacing (absolute)") && !badges.includes("metronome") && !badges.includes("crescendo")) {badges.push("sequence (3)"); cnums += 1716;}}}
+          if (true && true && true && true && true && true && true && true && true && true && true && true && true && Metronome()) cnums += 17784;
+          if ((/012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210/gi).test(s)) {if (true && true && true && true) {if (true && true && true && true && true) {badges.push("sequence (3)"); cnums += 1716;}}}
           // 2 consecutive numbers adjacent
-          if (!badges.includes("4 consecutive numbers") && !badges.includes("4 consecutive numbers (contains)") && !badges.includes("4 consecutive numbers (scrambled)") && !badges.includes("3 consecutive numbers") && !badges.includes("3 consecutive numbers (contains)") && !badges.includes("3 consecutive numbers (scrambled)") && !badges.includes("2 consecutive numbers")) {
+          if (true && true && true && true && true && true && true) {
             if (((Math.abs(s.slice(0,2)-s.slice(2,4)) == 1 && s[0] != "0" && s[2] != "0") || (Math.abs(s.slice(1,3)-s.slice(3,5)) == 1 && s[1] != "0" && s[3] != "0") || (Math.abs(s.slice(2,4)-s.slice(4,6)) == 1 && s[2] != "0" && s[4] != "0")) && length > 4) {badges.push("2 consecutive numbers (contains)"); cnums += 1659;}
-            if ((s.includes("99100") || s.includes("10099")) && length == 6) {if (!badges.includes("2 consecutive numbers (contains)")) {badges.push("2 consecutive numbers (contains)"); cnums += 1659;}}
-            if ((s.includes("910") || s.includes("109")) && length > 3) {if (!badges.includes("2 consecutive numbers (contains)")) {badges.push("2 consecutive numbers (contains)"); cnums += 1659;}}
+            if ((s.includes("99100") || s.includes("10099")) && length == 6) {if (true) {badges.push("2 consecutive numbers (contains)"); cnums += 1659;}}
+            if ((s.includes("910") || s.includes("109")) && length > 3) {if (true) {badges.push("2 consecutive numbers (contains)"); cnums += 1659;}}
           }
           // nearby
-          if (!badges.includes("4 consecutive numbers") && !badges.includes("4 consecutive numbers (contains)") && !badges.includes("4 consecutive numbers (scrambled)") && !badges.includes("3 consecutive numbers") && !badges.includes("3 consecutive numbers (contains)") && !badges.includes("3 consecutive numbers (scrambled)") && !badges.includes("2 consecutive numbers") && !badges.includes("2 consecutive numbers (contains)")) {
+          if (true && true && true && true && true && true && true && true) {
             if (((Math.abs(s.slice(0,2)-s.slice(3,5)) == 1 && s[3] != "0" && length > 4) || (Math.abs(s.slice(0,2)-s.slice(4,6)) == 1 && s[4] != "0" && length == 6) || (Math.abs(s.slice(1,3)-s.slice(4,6)) == 1 && s[4] != "0") && length == 6)) {badges.push("2 consecutive numbers (nearby)"); cnums += 1575;}
-            if (s.includes("99") && s.includes("100") && length == 6) {if (!badges.includes("2 consecutive numbers (nearby)")) {badges.push("2 consecutive numbers (nearby)"); cnums += 1575;}}
-            if (s.includes("9") && s.includes("10") && length > 3) {if (!badges.includes("2 consecutive numbers (nearby)")) {badges.push("2 consecutive numbers (nearby)"); cnums += 1575;}}
+            if (s.includes("99") && s.includes("100") && length == 6) {if (true) {badges.push("2 consecutive numbers (nearby)"); cnums += 1575;}}
+            if (s.includes("9") && s.includes("10") && length > 3) {if (true) {badges.push("2 consecutive numbers (nearby)"); cnums += 1575;}}
           }
           return cnums;
         }
@@ -881,8 +881,8 @@
         function MiniScramble() {
           if ((/012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210/gi).test(s)) return 0;
           if ("0123456789".includes(sorted.join("")) && length > 1) return 0;
-          if (badges.includes("metronome")) return 0;
-          if (badges.includes("crescendo")) return 0;
+          if (false) return 0;
+          if (false) return 0;
           for (let len = 3; len <= 5; len++) {
         		for (let i = 0; i <= s.length - len; i++) {
         			if (s.slice(i, i + len).split("").sort().every((d, i, a) => i == 0 || Math.abs(d - a[Number(i)-1]) == 1)) {badges.push("mini scramble"); return 579;}
@@ -1137,13 +1137,13 @@
           let prev = 1;
           let curr = 1;
           while (count >= threshold) {
-            level += 1;
+            level++;
             threshold += curr;
             [prev, curr] = [curr, prev + curr];
           }
           const stars = level < 6 ? "★".repeat(level) : `★×${level}`;
           const percent = data.length ? (count / data.length * 100).toFixed(5) : "0.00000";
-          const tooltip = `${meta.name} x${count.toLocaleString()} - ${percent}% of rolls`;
+          const tooltip = `${meta.name}\nExact count: ${count.toLocaleString()}\n${percent}% of rolls`;
           return `<span class="badge ${rarity} collection-badge" title="${tooltip}">
             ${meta.name}<span class="badge-count">${stars}</span>
           </span>`;
@@ -1212,6 +1212,7 @@
           let longest = streak(json.rolls);
           let current = streak2(json.rolls);
           let stars = longest == rolls.length && longest == current ? " (💙💎 LEGENDARY STREAK 💎💙)" : longest == current ? " (💛🏅 GOLDEN STREAK 🏅💛)" : current >= longest / 2 ? " (🥈 SILVER STREAK 🥈)" : current >= longest / 5 ? " (🥉 BRONZE STREAK 🥉)" : current >= 7 ? " (COOL STREAK 🕶️)" : current >= 4 ? " (AMATEUR STREAK 🔰)" : current >= 1 ? " (baby streak)" : "";
+          const ubadges = new Set(json.rolls.flatMap(r => badges(Number(r.number)))).size;
           let sharetext = `💠 Unheard (Top 0.1%): ${document.querySelector("#unheards").textContent} - Expected: ${Math.round(rolls.length / 1000).toLocaleString()}\n`;
           sharetext += `🟥 Mythic (Top 1%): ${document.querySelector("#mythics").textContent} - Expected: ${Math.round(rolls.length / 111.11111).toLocaleString()}\n`;
           sharetext += `🟧 Anomaly (Top 5%): ${document.querySelector("#anomalies").textContent} - Expected: ${Math.round(rolls.length / 25).toLocaleString()}\n`;
@@ -1223,6 +1224,7 @@
           sharetext += `🧮 ${rolls.length.toLocaleString()} Total Rolls\n`;
           sharetext += `🔥 ${current} Day Streak${stars}\n`;
           sharetext += `👑 ${longest} Max Day Streak\n`;
+          sharetext += `🏅 ${ubadges.toLocaleString()} Unique Badges\n`;
           sharetext += `📈 ${totalep.toLocaleString()} Total EP\n`;
           sharetext += `💎 Best Roll: ${document.querySelector("#bestroll").textContent} (${bestep.toLocaleString()} EP) on ${bestdate}\n`;
           sharetext += `🗑️ Worst Roll: ${document.querySelector("#worstroll").textContent} (${worstep.toLocaleString()} EP) on ${worstdate}`;
@@ -1236,6 +1238,7 @@
           sharetext2 += `🧮 ${rolls.length.toLocaleString()} Total Rolls\n`;
           sharetext2 += `🔥 ${current} Day Streak${stars}\n`;
           sharetext2 += `👑 ${longest} Max Day Streak\n`;
+          sharetext2 += `🏅 ${ubadges.toLocaleString()} Unique Badges\n`;
           sharetext2 += `📈 ${totalep.toLocaleString()} Total EP\n`;
           sharetext2 += `💎 Best Roll: ${document.querySelector("#bestroll").textContent} (${bestep.toLocaleString()} EP) on ${bestdate}\n`;
           sharetext2 += `🗑️ Worst Roll: ${document.querySelector("#worstroll").textContent} (${worstep.toLocaleString()} EP) on ${worstdate}`;
