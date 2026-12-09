@@ -1161,7 +1161,7 @@
           const eb = emojis[b]?.ep ?? 0;
           return eb - ea || a.localeCompare(b);
         });
-        document.querySelector("#badge-stats").textContent = `${total.toLocaleString()} total badges, ${counts.size.toLocaleString()} unique, ${parseFloat((total/rolls.length).toFixed(3)).toLocaleString()}`;
+        document.querySelector("#badge-stats").textContent = `${total.toLocaleString()} total badges, ${counts.size.toLocaleString()} unique, ${parseFloat((total/rolls.length).toFixed(3)).toLocaleString()} average`;
         if (!sorted.length) {
           collection.innerHTML = '<p id="badge-empty">No badges</p>';
           return;
