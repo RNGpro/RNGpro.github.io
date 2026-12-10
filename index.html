@@ -1256,7 +1256,6 @@
       function setbfilter(key) {
         bfilter = key == bfilter ? null : key;
         history();
-        if (bfilter) document.querySelector("#filter-status").scrollIntoView({behavior: "smooth", block: "center"});
       }
 
       async function load() {
