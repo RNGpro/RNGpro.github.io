@@ -449,10 +449,32 @@
         padding: 0.75rem 0;
       }
       .collection-badge {
-        cursor: default;
+        cursor: pointer;
+        transition: outline-color 0.2s, transform 0.2s;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         align-items: center;
         font-family: "Inter", sans-serif;
         font-size: 0.8rem;
+      }
+      .collection-badge:hover {
+        transform: translateY(-1px);
+      }
+      .collection-badge.active {
+        outline-color: #fafafa;
+      }
+      #filter-status {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        color: #c4c4c4;
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+      }
+      #filter-status.shown {
+        display: flex;
       }
       .collection-badge .badge-count {
         margin-left: 0.5em;
@@ -599,7 +621,8 @@
         <option value="hearted">Most hearted</option>
         <option value="unhearted">Least hearted</option>
       </select>
-      <p class="small">Click on a number to view the badge breakdown for that number on RNGdle Sandbox. The sort method you choose also affects the [ Export as CSV ] button.</p>
+      <p class="small">Click on a number to view the badge breakdown for that number on RNGdle Sandbox. Click on a badge in the Badges section to show only the rolls that earned that badge; just click it again to clear the filter. The sort method and badge filter you choose also affect the [ Export as CSV ] button.</p>
+      <p id="filter-status"><span id="filter-text"></span><button id="clear-filter">Clear filter</button></p>
       <div class="history"></div>
       <hr><footer>© 2026 ProtoType Studios. All rights reserved.</footer><footer>This project and its owner are not affiliated with RNGdle or its owner.</footer>
     </center>
@@ -899,7 +922,7 @@
           if (num < 4) {badges.push("prime number"); return 1274;}
           if (num%2==0 || num%3==0) return 0;
           for (let i = 5; i * i <= num; i += 6) {
-            if (num % i === 0 || num % (i + 2) === 0) return 0;
+            if (num % i == 0 || num % (i + 2) == 0) return 0;
           }
           badges.push("prime number"); return 1274;
         }
@@ -1016,7 +1039,7 @@
           if (s.includes("007")) {ep+=34614; badges.push("secret agent");}
           if ([...s].join(",") == [...s].reverse().join(",")) {ep+=50025; badges.push("palindrome");}
           if (([...s].slice(0, 5).join(",") == [...s].slice(0, 5).reverse().join(",") && length > 4) || ([...s].slice(1, 6).join(",") == [...s].slice(1, 6).reverse().join(",") && length > 5) || ([...s].slice(0, 4).join(",") == [...s].slice(0, 4).reverse().join(",") && length > 3) || ([...s].slice(1, 5).join(",") == [...s].slice(1, 5).reverse().join(",") && length > 4) || ([...s].slice(2, 6).join(",") == [...s].slice(2, 6).reverse().join(",") && length > 5)) {ep+=2124; badges.push("pocket mirror");}
-          if (u.length === 2 && (s.split(u[0]).length - 1 === 1 || s.split(u[1]).length - 1 === 1) && length > 3) {ep+=82237; badges.push("firefly");}
+          if (u.length == 2 && (s.split(u[0]).length - 1 == 1 || s.split(u[1]).length - 1 == 1) && length > 3) {ep+=82237; badges.push("firefly");}
           if (u.length == 2) {ep+=21654; badges.push("duality");}
           if (num > 999000) {ep+=100000; badges.push("colossal");}
           if (Math.floor(Math.sqrt(num))*Math.ceil(Math.sqrt(num))==num && Math.floor(Math.sqrt(num))-Math.ceil(Math.sqrt(num))==-1 || num==0) {ep+=100000; badges.push("pronic number");}
@@ -1180,14 +1203,60 @@
             threshold += curr;
             [prev, curr] = [curr, prev + curr];
           }
-          const stars = level === 0 ? "" : level < 6 ? "★".repeat(level) : `★×${level}`;
+          const stars = level == 0 ? "" : level < 6 ? "★".repeat(level) : `★×${level}`;
           const percent = data.length ? (count / data.length * 100).toFixed(4) : "0.0000";
           const tooltip = `${meta.name} x${count.toLocaleString()} - ${percent}% of rolls`;
-          const opacity = count === 0 ? ' style="opacity: 0.5;"' : "";
-          return `<span class="badge ${rarity} collection-badge" title="${tooltip}"${opacity}>
+          const opacity = count == 0 ? ' style="opacity: 0.5;"' : "";
+          const active = key == bfilter ? " active" : "";
+          return `<span class="badge ${rarity} collection-badge${active}" data-badge="${key.replace(/"/g, "&quot;")}" title="${tooltip}"${opacity}>
             ${meta.name}${stars ? `<span class="badge-count">${stars}</span>` : ""}
           </span>`;
         }).join("");
+      }
+
+      let bfilter = null;
+      function rollsort() {
+        const mode = document.querySelector("#sort").value;
+        if (mode == "latest") rolls.sort((a,b) => new Date(b[3]).getTime() - new Date(a[3]).getTime());
+        if (mode == "earliest") rolls.sort((a,b) => new Date(a[3]).getTime() - new Date(b[3]).getTime());
+        if (mode == "lowest") rolls.sort((a,b) => a[1] - b[1]);
+        if (mode == "highest") rolls.sort((a,b) => b[1] - a[1]);
+        if (mode == "most") rolls.sort((a,b) => b[2] - a[2]);
+        if (mode == "least") rolls.sort((a,b) => a[2] - b[2]);
+        if (mode == "hearted") rolls.sort((a,b) => b[4] - a[4]);
+        if (mode == "unhearted") rolls.sort((a,b) => a[4] - b[4]);
+      }
+      function history() {
+        const shown = bfilter ? rolls.filter(r => (r[6] || []).includes(bfilter)) : rolls;
+        csv = "user,date,roll,tier,ep,percentile,badges,hearts,poem,link\n";
+        let html = "";
+        for (const r of shown) {
+          const ep = r[1] || 0;
+          const rarity = ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard";
+          html += `
+          <div class="roll" style="background-color: ${rarity == "trash" ? "oklch(0.2976 0.0809 60.92)" : rarity == "common" ? "oklch(0.2507 0.0048 248.02)" : rarity == "uncommon" ? "oklch(0.2976 0.1315 145.43)" : rarity == "rare" ? "oklch(0.2976 0.1375 257)" : rarity == "epic" ? "oklch(0.2976 0.1652 303.34)" : rarity == "anomaly" ? "oklch(0.6269 0.2173 41.29)" : rarity == "mythic" ? "oklch(0.2976 0.1375 24.25)" : "oklch(0.7478 0.1869 224.81)"}">
+            <p><span class="num ${rarity}" onclick="window.location.href = 'https://prototypestudios.neocities.org/rngdle?n=${r[0]}';">${r[0]}</span><span class="medium" style="font-size: 1.1em;">${r[1]} EP [${rarity}] • ${r[2]} badges • ${r[3]} • ${r[4]} heart${r[4] == 1 ? "" : "s"}</span></p>
+            <p class="small">${r[5] ?? "No poem"}</p>
+          </div>
+          `;
+          csv += `${username},${r[3]},${r[0]},${rarity},${r[1]},${(100 * (1 - (1 + ((r[1] - 1759) / 2392.94619333849) ** 2.32544510572682) ** -0.466994459318441)).toFixed(5)},${r[2]},${r[4]},"${r[5] ?? "No poem"}",https://prototypestudios.neocities.org/rngdle?n=${r[0]}\n`;
+        }
+        if (bfilter && !shown.length) html = '<p class="small">No rolls earned this badge.</p>';
+        document.querySelector(".history").innerHTML = html;
+        const status = document.querySelector("#filter-status");
+        if (bfilter) {
+          const name = emojis[bfilter]?.name ?? bfilter;
+          document.querySelector("#filter-text").textContent = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}`;
+          status.classList.add("shown");
+        } else {
+          status.classList.remove("shown");
+        }
+        document.querySelectorAll("#badge-collection .collection-badge").forEach(el => el.classList.toggle("active", el.dataset.badge == bfilter));
+      }
+      function setbfilter(key) {
+        bfilter = key == bfilter ? null : key;
+        history();
+        if (bfilter) document.querySelector("#filter-status").scrollIntoView({behavior: "smooth", block: "center"});
       }
 
       async function load() {
@@ -1339,47 +1408,17 @@
           document.querySelector("#poemspercent").textContent = (totalpoems/rolls.length*100).toFixed(4);
           document.querySelector("#loading").textContent = username;
           rolls = json.rolls.map(r => [r.number, r.totalScore, r.badgeCount, r.rolledAt.slice(0, 10), r.heartCount, r.poem, badges(Number(r.number))]);
+          bfilter = null;
           badgec(rolls);
-          document.querySelector(".history").innerHTML = "";
-          csv = "user,date,roll,tier,ep,percentile,badges,hearts,poem,link\n";
-          for (r of rolls) {
-            const ep = r[1] || 0;
-            const rarity = ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard";
-            document.querySelector(".history").insertAdjacentHTML("beforeend", `
-            <div class="roll" style="background-color: ${rarity == "trash" ? "oklch(0.2976 0.0809 60.92)" : rarity == "common" ? "oklch(0.2507 0.0048 248.02)" : rarity == "uncommon" ? "oklch(0.2976 0.1315 145.43)" : rarity == "rare" ? "oklch(0.2976 0.1375 257)" : rarity == "epic" ? "oklch(0.2976 0.1652 303.34)" : rarity == "anomaly" ? "oklch(0.6269 0.2173 41.29)" : rarity == "mythic" ? "oklch(0.2976 0.1375 24.25)" : "oklch(0.7478 0.1869 224.81)"}">
-              <p><span class="num ${rarity}" onclick="window.location.href = 'https://prototypestudios.neocities.org/rngdle?n=${r[0]}';">${r[0]}</span><span class="medium" style="font-size: 1.1em;">${r[1]} EP [${rarity}] • ${r[2]} badges • ${r[3]} • ${r[4]} heart${r[4] == 1 ? "" : "s"}</span></p>
-              <p class="small">${r[5] ?? "No poem"}</p>
-            </div>
-            `);
-            csv += `${username},${r[3]},${r[0]},${rarity},${r[1]},${(100 * (1 - (1 + ((r[1] - 1759) / 2392.94619333849) ** 2.32544510572682) ** -0.466994459318441)).toFixed(5)},${r[2]},${r[4]},"${r[5] ?? "No poem"}",https://prototypestudios.neocities.org/rngdle?n=${r[0]}\n`;
-          }
           document.querySelector("#sort").value = "latest";
+          history();
         } else {
           document.querySelector("#loading").textContent = "Could not load username. Did you spell it correctly?";
         }
       }
       document.querySelector("#sort").onchange = () => {
-        if (document.querySelector("#sort").value == "latest") rolls = rolls.sort((a,b) => new Date(b[3]).getTime() - new Date(a[3]).getTime());
-        if (document.querySelector("#sort").value == "earliest") rolls = rolls.sort((a,b) => new Date(a[3]).getTime() - new Date(b[3]).getTime());
-        if (document.querySelector("#sort").value == "lowest") rolls = rolls.sort((a,b) => a[1] - b[1]);
-        if (document.querySelector("#sort").value == "highest") rolls = rolls.sort((a,b) => b[1] - a[1]);
-        if (document.querySelector("#sort").value == "most") rolls = rolls.sort((a,b) => b[2] - a[2]);
-        if (document.querySelector("#sort").value == "least") rolls = rolls.sort((a,b) => a[2] - b[2]);
-        if (document.querySelector("#sort").value == "hearted") rolls = rolls.sort((a,b) => b[4] - a[4]);
-        if (document.querySelector("#sort").value == "unhearted") rolls = rolls.sort((a,b) => a[4] - b[4]);
-        document.querySelector(".history").innerHTML = "";
-        csv = "user,date,roll,tier,ep,percentile,badges,hearts,poem,link\n";
-        for (r of rolls) {
-          const ep = r[1] || 0;
-          const rarity = ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard";
-          document.querySelector(".history").insertAdjacentHTML("beforeend", `
-          <div class="roll" style="background-color: ${rarity == "trash" ? "oklch(0.2976 0.0809 60.92)" : rarity == "common" ? "oklch(0.2507 0.0048 248.02)" : rarity == "uncommon" ? "oklch(0.2976 0.1315 145.43)" : rarity == "rare" ? "oklch(0.2976 0.1375 257)" : rarity == "epic" ? "oklch(0.2976 0.1652 303.34)" : rarity == "anomaly" ? "oklch(0.6269 0.2173 41.29)" : rarity == "mythic" ? "oklch(0.2976 0.1375 24.25)" : "oklch(0.7478 0.1869 224.81)"}">
-            <p><span class="num ${rarity}" onclick="window.location.href = 'https://prototypestudios.neocities.org/rngdle?n=${r[0]}';">${r[0]}</span><span class="medium" style="font-size: 1.1em;">${r[1]} EP [${rarity}] • ${r[2]} badges • ${r[3]} • ${r[4]} heart${r[4] == 1 ? "" : "s"}</span></p>
-            <p class="small">${r[5] ?? "No poem"}</p>
-          </div>
-          `);
-          csv += `${username},${r[3]},${r[0]},${rarity},${r[1]},${(100 * (1 - (1 + ((r[1] - 1759) / 2392.94619333849) ** 2.32544510572682) ** -0.466994459318441)).toFixed(5)},${r[2]},${r[4]},"${r[5] ?? "No poem"}",https://prototypestudios.neocities.org/rngdle?n=${r[0]}\n`;
-        }
+        rollsort();
+        history();
       }
       document.querySelector("#export").onclick = () => {
         if (!(username) || document.querySelector("#loading").textContent == "Loading...") return;
@@ -1399,6 +1438,11 @@
       document.querySelector("#username").addEventListener("keydown", (event) => {if (event.key == "Enter") load();});
       document.querySelector("#check").onclick = load;
       document.querySelector("#show-missing-badges").addEventListener("change", () => badgec(bdata));
+      document.querySelector("#badge-collection").addEventListener("click", (event) => {
+        const el = event.target.closest(".collection-badge");
+        if (el && rolls.length) setbfilter(el.dataset.badge);
+      });
+      document.querySelector("#clear-filter").onclick = () => setbfilter(bfilter);
       document.querySelector("#personalize").onclick = () => {window.location.href = "https://prototypestudios.neocities.org/personalize";}
     </script>
   </body>
