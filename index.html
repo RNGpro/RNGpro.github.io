@@ -978,7 +978,7 @@
           if (num % 7 == 0 && num > 0) {ep+=700; badges.push("lucky seven (divisible)");}
           if (([...s].every((d, i, a) => i == a.length-1 || (i % 2 == 0 ? a[i+1] > d : a[i+1] < d)) || [...s].every((d, i, a) => i == a.length-1 || (i % 2 == 0 ? a[i+1] < d : a[i+1] > d))) && length > 3) {ep+=733; badges.push("hills");}
           if (["-1,1,-1", "1,-1,1", "-1,1,-1,1", "1,-1,1,-1", "-1,1,-1,1,-1", "1,-1,1,-1,1", "-1,1,-1,1,-1,1", "1,-1,1,-1,1,-1"].includes(filtered.join(","))){ep+=364; badges.push("dunes");}
-          if (s[0] == s.at(-1) && length > 1) {ep+=1000; badges.push("sandwich");}
+          if (s[0] == s.at(-1) && length > 1 && u.length > 1) {ep+=1000; badges.push("sandwich");}
           if (s[0] == s.at(-1) && length > 1) {ep+=1000; badges.push("equilibrium");}
           if (s.at(-1) == 5) {ep+=1000; badges.push("semi-clean");}
           if (num % sum == 0) {ep+=1048; badges.push("harshad number");}
