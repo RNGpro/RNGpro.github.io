@@ -530,7 +530,7 @@
       <p class="medium">Total rolls: <span id="totalrolls">0</span> rolls</p>
       <p class="medium">Total EP: <span id="totalep">0</span> EP</p>
       <p class="medium">Best roll: <b><span id="bestroll">??????</span></b>, <span id="bestep">0</span> EP (Top <span id="bestperce">0.000</span>%) on <span id="bestdate">21.5.2026</span> - Expected: <span id="expectedbest">0</span> EP</p>
-      <p class="medium"> └─ Better than <span id="betterthan">0.000</span>% of players</p>
+      <p class="medium"> └─ Better than <span id="betterthan">0.000</span>% of players<span class="delta" id="delta-betterthan">---</span></p>
       <p class="medium">Worst roll: <b><span id="worstroll">??????</span></b>, <span id="worstep">0</span> EP (Bottom <span id="worstperce">0.000</span>%) on <span id="worstdate">21.5.2026</span> - Expected: <span id="expectedworst">0</span> EP</p>
       <p class="medium"> └─ Better than <span id="betterthan2">0.000</span>% of players<span class="delta" id="delta-betterthan2">---</span></p>
       <br>
@@ -1223,8 +1223,7 @@
           for (const key of earned) counts.set(key, (counts.get(key) || 0) + 1);
         }
         const collection = document.querySelector("#badge-collection");
-        const showMissing = document.querySelector("#show-missing-badges").checked;
-        const keys = showMissing ? Object.keys(emojis) : [...counts.keys()];
+        const keys = document.querySelector("#show-missing-badges").checked ? Object.keys(emojis) : [...counts.keys()];
         const sorted = keys.sort((a, b) => {
           const ea = emojis[a]?.ep ?? 0;
           const eb = emojis[b]?.ep ?? 0;
@@ -1452,18 +1451,18 @@
           document.querySelector("#totalpoems").textContent = totalpoems.toLocaleString();
           document.querySelector("#poemspercent").textContent = (totalpoems/rolls.length*100).toFixed(4);
           {
-            // ---- delta indicators: rebuild every stat as it was after each recent day, then compare ----
             const dayof = r => new Date(r.rolledAt).toISOString().slice(0, 10);
             const chrono = [...json.rolls].sort((a, b) => Date.parse(a.rolledAt) - Date.parse(b.rolledAt));
             const info = chrono.map(r => ({ep: r.totalScore, day: dayof(r), hearts: r.heartCount, poem: Boolean(r.poem), badges: badges(Number(r.number))}));
             const daylist = [...new Set(info.map(x => x.day))];
-            const ends = daylist.map(d => info.reduce((a, x, i) => x.day == d ? i + 1 : a, 0)); // prefix length after each day
+            const ends = daylist.map(d => info.reduce((a, x, i) => x.day == d ? i + 1 : a, 0));
             const tierof = ep => ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard";
             const rarityof = ep => ep < 2087 ? "trash" : ep < 5804 ? "common" : ep < 10079 ? "uncommon" : ep < 22469 ? "rare" : ep < 35530 ? "epic" : ep < 165326 ? "anomaly" : ep < 1103043 ? "mythic" : "unheard";
             const rarities = ["trash", "common", "uncommon", "rare", "epic", "anomaly", "mythic", "unheard"];
             function statsat(m) {
               const sub = info.slice(0, m), n = m, eps = sub.map(x => x.ep), S = {};
               const bestep = Math.max(...eps), worstep = Math.min(...eps);
+              S.betterthan = 100 / (1 - Math.log2(percentile(bestep) / 100) * n);
               S.betterthan2 = 100 / (1 - Math.log2(1 - percentile(worstep) / 100) * n);
               const meanep = Math.round(eps.reduce((a, c) => a + c / n, 0));
               const so = [...eps].sort((a, b) => a - b);
@@ -1509,7 +1508,7 @@
               return S;
             }
             // [id, dir (+1 higher is better, -1 lower is better, 0 neutral), digits]
-            const deltainfo = [["betterthan2", 1, 3], ["meanep", 1, 0], ["medianep", 1, 0], ["averageperce", 1, 3], ["overalldrift", 1, 3],
+            const deltainfo = [["betterthan", 1, 3], ["betterthan2", 1, 3], ["meanep", 1, 0], ["medianep", 1, 0], ["averageperce", 1, 3], ["overalldrift", 1, 3],
               ["unheards", 1, 0], ["mythics", 1, 0], ["anomalies", 1, 0], ["epics", 1, 0], ["rares", 1, 0], ["uncommons", 1, 0], ["commons", -1, 0], ["trashes", 1, 0],
               ["avgluck", 1, 4], ["medluck", 1, 4], ["bestluck", 1, 4], ["worstluck", 1, 4],
               ["unheardluck", 1, 4], ["mythicluck", 1, 4], ["anomalyluck", 1, 4], ["epicluck", 1, 4], ["rareluck", 1, 4], ["uncommonluck", 1, 4], ["commonluck", 1, 4], ["trashluck", 1, 4], ["tierluck", 1, 4],
