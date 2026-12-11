@@ -761,10 +761,6 @@
         const cdf = 0.5 * (1 + sign * erf);
         return cdf * 100;
       }
-
-      // ---- delta indicators: change since the previous day with rolls ----
-      // size = |today's change| / RMS of the daily changes over the 30 days before that ("the usual daily change")
-      // chroma has diminishing returns: very slight 0.05 @0.5x, expected 0.1 @1x, concerning 0.15 @2.5x, huge 0.2 @6x, supermassive 0.25 @15x -> 0.28 @40x+
       const deltastops = [[0, 0], [0.5, 0.05], [1, 0.1], [2.5, 0.15], [6, 0.2], [15, 0.25], [40, 0.28]];
       function deltachroma(ratio) {
         if (!(ratio > 0)) return 0;
@@ -781,7 +777,6 @@
         const r = parseFloat(x.toFixed(digits)) || 0;
         return `${r > 0 ? "+" : ""}${r.toLocaleString()}`;
       }
-      // d = null -> no previous-day data; otherwise {diff, digits, dir (+1 higher is better, -1 lower is better, 0 neutral), ratio, prev, text?}
       function setdelta(id, d) {
         const el = document.querySelector(`#delta-${id}`);
         if (!el) return;
@@ -795,8 +790,8 @@
         const good = Math.sign(rd) * d.dir;
         const c = good == 0 ? 0 : deltachroma(d.ratio);
         el.style.color = c == 0 ? "oklch(0.65 0 0)" : `oklch(0.65 ${c.toFixed(4)} ${good > 0 ? 145.3 : 28.2})`;
-        el.textContent = `(${rd > 0 ? "▲" : rd < 0 ? "▼" : "●"} ${d.text ?? signed(rd, d.digits)})`;
-        el.title = good == 0 ? `No change since ${d.prev}` : `${good > 0 ? "Better" : "Worse"} than ${d.prev}: ${deltaword(d.ratio)} change (${Number.isFinite(d.ratio) ? `${parseFloat(d.ratio.toFixed(2)).toLocaleString()}× the usual daily change` : "this usually doesn't change"})`;
+        el.textContent = `(${rd > 0 ? "↗" : rd < 0 ? "↘" : "→"} ${d.text ?? signed(rd, d.digits)})`;
+        el.title = good == 0 ? `No change since ${d.prev}` : `${good > 0 ? "Better" : "Worse"} than ${d.prev}: ${deltaword(d.ratio)} change (${Number.isFinite(d.ratio) ? `${parseFloat(d.ratio.toFixed(3)).toLocaleString()}x the usual daily change` : "this usually doesn't change"})`;
       }
 
       function badges(number) {
@@ -1507,7 +1502,6 @@
               S.badgeavg = S.badgetotal / n;
               return S;
             }
-            // [id, dir (+1 higher is better, -1 lower is better, 0 neutral), digits]
             const deltainfo = [["betterthan", 1, 3], ["betterthan2", 1, 3], ["meanep", 1, 0], ["medianep", 1, 0], ["averageperce", 1, 3], ["overalldrift", 1, 3],
               ["unheards", 1, 0], ["mythics", 1, 0], ["anomalies", 1, 0], ["epics", 1, 0], ["rares", 1, 0], ["uncommons", 1, 0], ["commons", -1, 0], ["trashes", 1, 0],
               ["avgluck", 1, 4], ["medluck", 1, 4], ["bestluck", 1, 4], ["worstluck", 1, 4],
