@@ -583,7 +583,7 @@
       <p class="medium">🟥❌ Longest without Mythic: <span id="withoutmythic">0 in a row (1 in 1.00)</span><span class="delta" id="delta-withoutmythic">---</span></p>
       <p class="medium">💠❌ Longest without Unheard: <span id="withoutunheard">0 in a row (1 in 1.00)</span><span class="delta" id="delta-withoutunheard">---</span></p>
       <br>
-      <p class="medium">🍀 Total luck: <span id="totalluck">+0,0000</span> r-score(s) 🍀<span class="delta" id="delta-totalluck">---</span></p>
+      <p class="medium">🍀 Total luck: <span id="totalluck">0,0000</span> r-score(s) 🍀<span class="delta" id="delta-totalluck">---</span></p>
       <p class="medium"> └─ Better than about <span id="totalperce">0.000</span>% of players<span class="delta" id="delta-totalperce">---</span></p>
       <br>
       <div class="expl">
@@ -612,7 +612,7 @@
       <p class="medium">Total hearts: <span id="totalhearts">0</span> ❤️<span class="delta" id="delta-totalhearts">---</span></p>
       <p class="medium">Total poems: <span id="totalpoems">0</span> poem(s)<span class="delta" id="delta-totalpoems">---</span> (<span id="poemspercent">0</span>%)<span class="delta" id="delta-poemspercent">---</span></p>
       <h2 class="large">Badges</h2>
-      <p id="badge-stats" class="medium"><span id="badge-stats-text">0 total badges, 0 unique, 0.000 average</span><span class="delta" id="delta-badge-stats">---</span></p>
+      <p id="badge-stats" class="medium"><span id="badge-stats-text">0 total badges, 0 expected, 0 unique, 0.000 average</span><span class="delta" id="delta-badge-stats">---</span></p>
       <div id="badge-collection" class="badges"><p id="badge-empty">Load a profile to see its badges!</p></div>
       <label id="missing-badges-label" for="show-missing-badges">
         <input type="checkbox" id="show-missing-badges">
@@ -786,6 +786,8 @@
       function badgetier(ep) {
         return ep >= 10000000 ? 5 : ep >= 1000000 ? 4 : ep >= 100000 ? 3 : ep >= 10000 ? 2 : ep >= 1000 ? 1 : 0;
       }
+      // Badge-based luck factors. `lists` = one array of badge keys per roll, in chronological order.
+      // Every factor is divided by 100 here; the caller's sum is divided by 100 again.
       function badgefactors(lists) {
         const n = lists.length;
         if (!n) return {streak: 0, unique: 0, hits: 0, run: 0, vs: 0, total: 0};
@@ -813,9 +815,10 @@
           if (best[key] > 1) streak = Math.max(streak, (best[key] - 1) * t);
         }
         const unique = seen.size / Object.keys(emojis).length * 100;
+        // probability of a badge = 1 / (ep / 100); expected badges = rolls * sum of probabilities
         const expectedPerRoll = Object.values(emojis).reduce((a, m) => a + 1 / (m.ep / 100), 0);
         const expectedBadges = n * expectedPerRoll;
-        const vs = 100 * (actual - expectedBadges) / expectedBadges;
+        const vs = 100 * (actual - expectedBadges) / expectedBadges; // percent difference, like average luck
         const f = {streak: streak / 100, unique: unique / 100, hits: hits / 100, run: bestrun / 100, vs: vs / 100};
         f.total = f.streak + f.unique + f.hits + f.run + f.vs;
         return f;
@@ -1267,7 +1270,9 @@
           const eb = emojis[b]?.ep ?? 0;
           return eb - ea || a.localeCompare(b);
         });
-        document.querySelector("#badge-stats-text").textContent = `${total.toLocaleString()} total badges, ${counts.size.toLocaleString()} unique, ${parseFloat((total/rolls.length).toFixed(3)).toLocaleString()} average`;
+        // expected unique badges after n rolls = sum over badges of 1 - (1 - p)^n, with p = 1 / (ep / 100)
+        const expectedUnique = Object.values(emojis).reduce((a, m) => a + 1 - Math.pow(1 - Math.min(1, 100 / m.ep), data.length), 0);
+        document.querySelector("#badge-stats-text").textContent = `${total.toLocaleString()} total badges, ${Math.round(expectedUnique).toLocaleString()} expected, ${counts.size.toLocaleString()} unique, ${parseFloat((total/rolls.length).toFixed(3)).toLocaleString()} average`;
         if (!sorted.length) {
           collection.innerHTML = '<p id="badge-empty">No badges</p>';
           return;
