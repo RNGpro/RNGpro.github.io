@@ -786,8 +786,6 @@
       function badgetier(ep) {
         return ep >= 10000000 ? 5 : ep >= 1000000 ? 4 : ep >= 100000 ? 3 : ep >= 10000 ? 2 : ep >= 1000 ? 1 : 0;
       }
-      // Badge-based luck factors. `lists` = one array of badge keys per roll, in chronological order.
-      // Every factor is divided by 100 here; the caller's sum is divided by 100 again.
       function badgefactors(lists) {
         const n = lists.length;
         if (!n) return {streak: 0, unique: 0, hits: 0, run: 0, vs: 0, total: 0};
@@ -815,10 +813,9 @@
           if (best[key] > 1) streak = Math.max(streak, (best[key] - 1) * t);
         }
         const unique = seen.size / Object.keys(emojis).length * 100;
-        // probability of a badge = 1 / (ep / 100); expected badges = rolls * sum of probabilities
         const expectedPerRoll = Object.values(emojis).reduce((a, m) => a + 1 / (m.ep / 100), 0);
         const expectedBadges = n * expectedPerRoll;
-        const vs = 100 * (actual - expectedBadges) / expectedBadges; // percent difference, like average luck
+        const vs = 100 * (actual - expectedBadges) / expectedBadges;
         const f = {streak: streak / 100, unique: unique / 100, hits: hits / 100, run: bestrun / 100, vs: vs / 100};
         f.total = f.streak + f.unique + f.hits + f.run + f.vs;
         return f;
