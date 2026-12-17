@@ -594,7 +594,7 @@
       <br>
       <div class="expl">
         <p class="medium">What does this mean?</p>
-        <p class="small" style="width: 95%;">r-scores is the way to measure your account's luck over all its aspects like average roll EP, median roll EP, best roll EP, worst roll EP, and longest streak with/without all the rarities, plus badges (same-badge streaks, unique badges found, rare+ badge hits, runs of rolls with a rare+ badge, and how many badges you earned versus how many were expected). The lower it is, the unluckier you are, and the higher it is, the luckier you are. 0 r-scores means EVERYTHING is on par with the expected values, and it is meant to emulate z-scores, so values can be negative. That said, here are some rough thresholds:</p>
+        <p class="small" style="width: 95%;">r-scores is the way to measure your account's luck over all its aspects like average roll EP, median roll EP, best roll EP, worst roll EP, and longest streak with/without all the rarities, plus badges, like how many badges you have versus how many you're expected to have. The lower it is, the unluckier you are, and the higher it is, the luckier you are. 0 r-scores means EVERYTHING is on par with the expected values, and it is meant to emulate z-scores, so values can be negative. That said, here are some rough thresholds:</p>
         <ul style="list-style-type: none;">
           <li class="small">less than -5 r-scores: astronomically unlucky</li>
           <li class="small">-5.0000 to -4.0000 r-scores: extremely unlucky</li>
@@ -806,8 +806,8 @@
           for (const key of set) {
             seen.add(key);
             const t = badgetier(emojis[key]?.ep ?? 0);
-            if (t >= 1) {cur[key] = (cur[key] || 0) + 1; best[key] = Math.max(best[key] || 0, cur[key]);}
-            if (t >= 2) {hits += t - 1; rareHit = true;}
+            if (t >= 1) {cur[key] = (cur[key] || 0) + 1; best[key] = Math.max(best[key] || 0, cur[key]); rareHit = true;}
+            if (t >= 2) {hits += t - 1;}
           }
           for (const key of Object.keys(cur)) if (!set.has(key)) cur[key] = 0;
           run = rareHit ? run + 1 : 0;
@@ -822,7 +822,7 @@
         const expectedPerRoll = Object.values(emojis).reduce((a, m) => a + 1 / (m.ep / 100), 0);
         const expectedBadges = n * expectedPerRoll;
         const vs = 100 * (actual - expectedBadges) / expectedBadges;
-        const f = {streak: streak / 100, unique: unique / 100, hits: hits / 100, run: bestrun / 100, vs: vs / 100};
+        const f = {streak: streak / 10, unique: unique / 10, hits: hits / 10, run: bestrun / 10, vs: vs / 10};
         f.total = f.streak + f.unique + f.hits + f.run + f.vs;
         return f;
       }
@@ -831,7 +831,7 @@
         ["Rolls", [["unheardluck", "Unheard luck", 1], ["mythicluck", "Mythic luck", 1], ["anomalyluck", "Anomaly luck", 1], ["epicluck", "Epic luck", 1], ["rareluck", "Rare luck", 1], ["uncommonluck", "Uncommon luck", 1], ["commonluck", "Common luck", 1], ["trashluck", "Trash luck", 1]]],
         ["Luck (streaks)", [["trashstreak", "Longest Trash streak", 6], ["commonstreak", "Longest Common streak", -1], ["uncommonstreak", "Longest Uncommon streak", 2], ["rarestreak", "Longest Rare streak", 3], ["epicstreak", "Longest Epic streak", 4], ["anomalystreak", "Longest Anomaly streak", 5], ["mythicstreak", "Longest Mythic streak", 7], ["unheardstreak", "Longest Unheard streak", 8],
           ["withouttrash", "Longest without Trash", -0.01], ["withoutcommon", "Longest without Common", 0.49], ["withoutuncommon", "Longest without Uncommon", -0.25], ["withoutrare", "Longest without Rare", -0.15], ["withoutepic", "Longest without Epic", -0.05], ["withoutanomaly", "Longest without Anomaly", -0.04], ["withoutmythic", "Longest without Mythic", -0.009], ["withoutunheard", "Longest without Unheard", -0.001]]],
-        ["Badges", [["badgestreak", "Same-badge streak", 1], ["badgeunique", "Unique badges found", 1], ["badgehits", "Rare+ badge hits", 1], ["badgerun", "Rare+ badge run", 1], ["badgevs", "Badges vs expected", 1]]]
+        ["Badges", [["badgestreak", "Same-badge streak", 1], ["badgeunique", "Unique badges found", 1], ["badgehits", "Rare+ badges", 1], ["badgerun", "Uncommon+ badge run", 1], ["badgevs", "Badges vs expected", 1]]]
       ];
       const rawid = name => `raw-${name.split(" ")[0].toLowerCase()}`;
       function rawscore(v) {
@@ -851,7 +851,6 @@
       document.querySelector("#raw").innerHTML = rawgroups.map(([name, factors]) =>
         `<p class="small"><b>${rawrow(rawid(name), `${name} subtotal`)}</b></p><ul style="list-style-type: none;">${factors.map(([key, label]) => `<li class="small">${rawrow(`raw-${key}`, label)}</li>`).join("")}</ul>`
       ).join("") + `<p class="small"><b>${rawrow("raw-total", "Raw total")}</b></p>`;
-
       function setdelta(id, d) {
         const el = document.querySelector(`#delta-${id}`);
         if (!el) return;
