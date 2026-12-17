@@ -822,7 +822,7 @@
         const expectedPerRoll = Object.values(emojis).reduce((a, m) => a + 1 / (m.ep / 100), 0);
         const expectedBadges = n * expectedPerRoll;
         const vs = 100 * (actual - expectedBadges) / expectedBadges;
-        const f = {streak: streak / 10, unique: unique / 10, hits: hits / 10, run: bestrun / 10, vs: vs / 10};
+        const f = {streak: streak * Math.PI, unique: unique / 8, hits: hits / 8, run: bestrun / Math.PI, vs: vs / 8};
         f.total = f.streak + f.unique + f.hits + f.run + f.vs;
         return f;
       }
