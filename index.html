@@ -587,8 +587,14 @@
       <p class="medium"> └─ Better than about <span id="totalperce">0.000</span>% of players<span class="delta" id="delta-totalperce">---</span></p>
       <br>
       <div class="expl">
+        <p class="medium">How did you get to this number?</p>
+        <p class="small" style="width: 95%;">There are many factors that contribute to your r-scores, so it may seem confusing when you roll something good yet it still goes down. Below is each factor that adds to or subtracts from your total.</p>
+        <div id="raw"></div>
+      </div>
+      <br>
+      <div class="expl">
         <p class="medium">What does this mean?</p>
-        <p class="small" style="width: 95%;">R-scores is the way to measure your account's luck over all its aspects like average roll EP, median roll EP, best roll EP, worst roll EP, and longest streak with/without all the rarities, plus badges (same-badge streaks, unique badges found, rare+ badge hits, runs of rolls with a rare+ badge, and how many badges you earned versus how many were expected). The lower it is, the unluckier you are, and the higher it is, the luckier you are. 0 r-scores means EVERYTHING is on par with the expected values, and it is meant to emulate z-scores, so values can be negative. That said, here are some rough thresholds:</p>
+        <p class="small" style="width: 95%;">r-scores is the way to measure your account's luck over all its aspects like average roll EP, median roll EP, best roll EP, worst roll EP, and longest streak with/without all the rarities, plus badges (same-badge streaks, unique badges found, rare+ badge hits, runs of rolls with a rare+ badge, and how many badges you earned versus how many were expected). The lower it is, the unluckier you are, and the higher it is, the luckier you are. 0 r-scores means EVERYTHING is on par with the expected values, and it is meant to emulate z-scores, so values can be negative. That said, here are some rough thresholds:</p>
         <ul style="list-style-type: none;">
           <li class="small">less than -5 r-scores: astronomically unlucky</li>
           <li class="small">-5.0000 to -4.0000 r-scores: extremely unlucky</li>
@@ -786,8 +792,6 @@
       function badgetier(ep) {
         return ep >= 10000000 ? 5 : ep >= 1000000 ? 4 : ep >= 100000 ? 3 : ep >= 10000 ? 2 : ep >= 1000 ? 1 : 0;
       }
-      // Badge-based luck factors. `lists` = one array of badge keys per roll, in chronological order.
-      // Every factor is divided by 100 here; the caller's sum is divided by 100 again.
       function badgefactors(lists) {
         const n = lists.length;
         if (!n) return {streak: 0, unique: 0, hits: 0, run: 0, vs: 0, total: 0};
@@ -815,14 +819,39 @@
           if (best[key] > 1) streak = Math.max(streak, (best[key] - 1) * t);
         }
         const unique = seen.size / Object.keys(emojis).length * 100;
-        // probability of a badge = 1 / (ep / 100); expected badges = rolls * sum of probabilities
         const expectedPerRoll = Object.values(emojis).reduce((a, m) => a + 1 / (m.ep / 100), 0);
         const expectedBadges = n * expectedPerRoll;
-        const vs = 100 * (actual - expectedBadges) / expectedBadges; // percent difference, like average luck
+        const vs = 100 * (actual - expectedBadges) / expectedBadges;
         const f = {streak: streak / 100, unique: unique / 100, hits: hits / 100, run: bestrun / 100, vs: vs / 100};
         f.total = f.streak + f.unique + f.hits + f.run + f.vs;
         return f;
       }
+      const rawgroups = [
+        ["Overall", [["avgluck", "Average Roll luck", 1], ["medluck", "Median Roll luck", 1], ["bestluck", "Best Roll luck", 1], ["worstluck", "Worst Roll luck", 1]]],
+        ["Rolls", [["unheardluck", "Unheard luck", 1], ["mythicluck", "Mythic luck", 1], ["anomalyluck", "Anomaly luck", 1], ["epicluck", "Epic luck", 1], ["rareluck", "Rare luck", 1], ["uncommonluck", "Uncommon luck", 1], ["commonluck", "Common luck", 1], ["trashluck", "Trash luck", 1]]],
+        ["Luck (streaks)", [["trashstreak", "Longest Trash streak", 6], ["commonstreak", "Longest Common streak", -1], ["uncommonstreak", "Longest Uncommon streak", 2], ["rarestreak", "Longest Rare streak", 3], ["epicstreak", "Longest Epic streak", 4], ["anomalystreak", "Longest Anomaly streak", 5], ["mythicstreak", "Longest Mythic streak", 7], ["unheardstreak", "Longest Unheard streak", 8],
+          ["withouttrash", "Longest without Trash", -0.01], ["withoutcommon", "Longest without Common", 0.49], ["withoutuncommon", "Longest without Uncommon", -0.25], ["withoutrare", "Longest without Rare", -0.15], ["withoutepic", "Longest without Epic", -0.05], ["withoutanomaly", "Longest without Anomaly", -0.04], ["withoutmythic", "Longest without Mythic", -0.009], ["withoutunheard", "Longest without Unheard", -0.001]]],
+        ["Badges", [["badgestreak", "Same-badge streak", 1], ["badgeunique", "Unique badges found", 1], ["badgehits", "Rare+ badge hits", 1], ["badgerun", "Rare+ badge run", 1], ["badgevs", "Badges vs expected", 1]]]
+      ];
+      const rawid = name => `raw-${name.split(" ")[0].toLowerCase()}`;
+      function rawscore(v) {
+        const out = {"raw-total": 0};
+        for (const [name, factors] of rawgroups) {
+          let sub = 0;
+          for (const [key, , weight] of factors) {
+            out[`raw-${key}`] = v[key] * weight / 100;
+            sub += out[`raw-${key}`];
+          }
+          out[rawid(name)] = sub;
+          out["raw-total"] += sub;
+        }
+        return out;
+      }
+      const rawrow = (id, label) => `${label}: <span id="${id}">0</span><span class="delta" id="delta-${id}">---</span>`;
+      document.querySelector("#raw").innerHTML = rawgroups.map(([name, factors]) =>
+        `<p class="small"><b>${rawrow(rawid(name), `${name} subtotal`)}</b></p><ul style="list-style-type: none;">${factors.map(([key, label]) => `<li class="small">${rawrow(`raw-${key}`, label)}</li>`).join("")}</ul>`
+      ).join("") + `<p class="small"><b>${rawrow("raw-total", "Raw total")}</b></p>`;
+
       function setdelta(id, d) {
         const el = document.querySelector(`#delta-${id}`);
         if (!el) return;
@@ -1270,7 +1299,6 @@
           const eb = emojis[b]?.ep ?? 0;
           return eb - ea || a.localeCompare(b);
         });
-        // expected unique badges after n rolls = sum over badges of 1 - (1 - p)^n, with p = 1 / (ep / 100)
         const expectedUnique = Object.values(emojis).reduce((a, m) => a + 1 - Math.pow(1 - Math.min(1, 100 / m.ep), data.length), 0);
         document.querySelector("#badge-stats-text").textContent = `${total.toLocaleString()} total badges, ${Math.round(expectedUnique).toLocaleString()} expected, ${counts.size.toLocaleString()} unique, ${parseFloat((total/rolls.length).toFixed(3)).toLocaleString()} average`;
         if (!sorted.length) {
@@ -1388,7 +1416,7 @@
           let ordinal = averageperce.at(-2) == "1" ? "th" : averageperce.at(-1) == "1" ? "st" : averageperce.at(-1) == "2" ? "nd" : averageperce.at(-1) == "3" ? "rd" : "th";
           document.querySelector("#averageperce").textContent = `${averageperce}${ordinal}`;
           document.querySelector("#overalldrift").textContent = `${drift >= 0 ? "+" : ""}${drift}`;
-          let tiers = rolls.map(ep => ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard");
+          let tiers = rolls.map(getRarity);
           document.querySelector("#unheards").textContent = tiers.filter(tier => tier == "unheard").length.toLocaleString();
           document.querySelector("#expectedunheards").textContent = Math.round(rolls.length / 1000).toLocaleString();
           document.querySelector("#mythics").textContent = tiers.filter(tier => tier == "mythic").length.toLocaleString();
@@ -1484,7 +1512,12 @@
           document.querySelector("#withoutmythic").textContent = `${withoutMythic.toLocaleString()} in a row (1 in ${parseFloat((1/0.991**withoutMythic).toFixed(2)).toLocaleString()})`;
           document.querySelector("#withoutunheard").textContent = `${withoutUnheard.toLocaleString()} in a row (1 in ${parseFloat((1/0.999**withoutUnheard).toFixed(2)).toLocaleString()})`;
           const bf = badgefactors([...json.rolls].sort((a, b) => Date.parse(a.rolledAt) - Date.parse(b.rolledAt)).map(r => badges(Number(r.number))));
-          let totalluck = Math.cbrt((avgluck+medluck+bestluck+worstluck+longestTrash*6-longestCommon+longestUncommon*2+longestRare*3+longestEpic*4+longestAnomaly*5+longestMythic*7+longestUnheard*8-withoutTrash*0.01+withoutCommon*0.49-withoutUncommon*0.25-withoutRare*0.15-withoutEpic*0.05-withoutAnomaly*0.04-withoutMythic*0.009-withoutUnheard*0.001+tierluck+bf.total)/100);
+          const raw = rawscore({avgluck, medluck, bestluck, worstluck, unheardluck, mythicluck, anomalyluck, epicluck, rareluck, uncommonluck, commonluck, trashluck,
+            trashstreak: longestTrash, commonstreak: longestCommon, uncommonstreak: longestUncommon, rarestreak: longestRare, epicstreak: longestEpic, anomalystreak: longestAnomaly, mythicstreak: longestMythic, unheardstreak: longestUnheard,
+            withouttrash: withoutTrash, withoutcommon: withoutCommon, withoutuncommon: withoutUncommon, withoutrare: withoutRare, withoutepic: withoutEpic, withoutanomaly: withoutAnomaly, withoutmythic: withoutMythic, withoutunheard: withoutUnheard,
+            badgestreak: bf.streak, badgeunique: bf.unique, badgehits: bf.hits, badgerun: bf.run, badgevs: bf.vs});
+          for (const [id, value] of Object.entries(raw)) document.querySelector(`#${id}`).textContent = plus(value, 6);
+          let totalluck = Math.cbrt(raw["raw-total"]);
           document.querySelector("#totalluck").textContent = plus(totalluck, 4);
           document.querySelector("#totalperce").textContent = parseFloat(zpercentile(totalluck).toFixed(3)).toLocaleString();
           document.querySelector("#firstroll").textContent = new Date(json.rolls[rolls.length - 1].rolledAt).toLocaleDateString();
@@ -1500,8 +1533,6 @@
             const info = chrono.map(r => ({ep: r.totalScore, day: dayof(r), hearts: r.heartCount, poem: Boolean(r.poem), badges: badges(Number(r.number))}));
             const daylist = [...new Set(info.map(x => x.day))];
             const ends = daylist.map(d => info.reduce((a, x, i) => x.day == d ? i + 1 : a, 0));
-            const tierof = ep => ep < 2087 ? "trash" : ep < 5802 ? "common" : ep < 10074 ? "uncommon" : ep < 22293 ? "rare" : ep < 35469 ? "epic" : ep < 162292 ? "anomaly" : ep < 1054023 ? "mythic" : "unheard";
-            const rarityof = ep => ep < 2087 ? "trash" : ep < 5804 ? "common" : ep < 10079 ? "uncommon" : ep < 22469 ? "rare" : ep < 35530 ? "epic" : ep < 165326 ? "anomaly" : ep < 1103043 ? "mythic" : "unheard";
             const rarities = ["trash", "common", "uncommon", "rare", "epic", "anomaly", "mythic", "unheard"];
             function statsat(m) {
               const sub = info.slice(0, m), n = m, eps = sub.map(x => x.ep), S = {};
@@ -1515,7 +1546,7 @@
               S.averageperce = eps.map(ep => percentile(ep)).reduce((a, c) => a + c / n, 0);
               S.overalldrift = zscores(S.averageperce);
               const cnt = Object.fromEntries(rarities.map(r => [r, 0]));
-              for (const ep of eps) cnt[tierof(ep)]++;
+              for (const ep of eps) cnt[getRarity(ep)]++;
               S.unheards = cnt.unheard; S.mythics = cnt.mythic; S.anomalies = cnt.anomaly; S.epics = cnt.epic; S.rares = cnt.rare; S.uncommons = cnt.uncommon; S.commons = cnt.common; S.trashes = cnt.trash;
               const expectedbest = Math.round(expected(50 + 50 * (n - 1) / n)), expectedworst = Math.round(expected(50 - 50 * (n - 1) / n));
               S.avgluck = Number((100 * (meanep - 21545) / 21545).toFixed(4));
@@ -1533,13 +1564,15 @@
               S.tierluck = S.unheardluck + S.mythicluck + S.anomalyluck + S.epicluck + S.rareluck + S.uncommonluck + S.commonluck + S.trashluck;
               const L = {}, cur = {}, W = {};
               for (const r of rarities) {L[r] = 0; cur[r] = 0;}
-              for (const ep of eps) {const ra = rarityof(ep); for (const r of rarities) {if (r == ra) {cur[r]++; L[r] = Math.max(L[r], cur[r]);} else cur[r] = 0;}}
+              for (const ep of eps) {const ra = getRarity(ep); for (const r of rarities) {if (r == ra) {cur[r]++; L[r] = Math.max(L[r], cur[r]);} else cur[r] = 0;}}
               const perday = new Map();
-              for (const x of sub) {if (!perday.has(x.day)) perday.set(x.day, new Set()); perday.get(x.day).add(rarityof(x.ep));}
+              for (const x of sub) {if (!perday.has(x.day)) perday.set(x.day, new Set()); perday.get(x.day).add(getRarity(x.ep));}
               for (const r of rarities) {let c = 0, l = 0; for (const set of perday.values()) {if (set.has(r)) c = 0; else {c++; l = Math.max(l, c);}} W[r] = l;}
               for (const r of rarities) {S[`${r}streak`] = L[r]; S[`without${r}`] = W[r];}
               const bfs = badgefactors(sub.map(x => x.badges));
-              S.totalluck = Math.cbrt((S.avgluck+S.medluck+S.bestluck+S.worstluck+L.trash*6-L.common+L.uncommon*2+L.rare*3+L.epic*4+L.anomaly*5+L.mythic*7+L.unheard*8-W.trash*0.01+W.common*0.49-W.uncommon*0.25-W.rare*0.15-W.epic*0.05-W.anomaly*0.04-W.mythic*0.009-W.unheard*0.001+S.tierluck+bfs.total)/100);
+              const parts = rawscore({...S, badgestreak: bfs.streak, badgeunique: bfs.unique, badgehits: bfs.hits, badgerun: bfs.run, badgevs: bfs.vs});
+              Object.assign(S, parts);
+              S.totalluck = Math.cbrt(parts["raw-total"]);
               S.totalperce = zpercentile(S.totalluck);
               S.firstroll = Math.round(Date.parse(`${sub[0].day}T00:00:00Z`) / 86400000);
               const raw = chrono.slice(0, m);
@@ -1558,7 +1591,8 @@
               ["unheardluck", 1, 4], ["mythicluck", 1, 4], ["anomalyluck", 1, 4], ["epicluck", 1, 4], ["rareluck", 1, 4], ["uncommonluck", 1, 4], ["commonluck", 1, 4], ["trashluck", 1, 4], ["tierluck", 1, 4],
               ["trashstreak", 1, 0], ["commonstreak", -1, 0], ["uncommonstreak", 1, 0], ["rarestreak", 1, 0], ["epicstreak", 1, 0], ["anomalystreak", 1, 0], ["mythicstreak", 1, 0], ["unheardstreak", 1, 0],
               ["withouttrash", -1, 0], ["withoutcommon", 1, 0], ["withoutuncommon", -1, 0], ["withoutrare", -1, 0], ["withoutepic", -1, 0], ["withoutanomaly", -1, 0], ["withoutmythic", -1, 0], ["withoutunheard", -1, 0],
-              ["totalluck", 1, 4], ["totalperce", 1, 3], ["firstroll", 0, 0], ["currentstreak", 1, 0], ["longeststreak", 1, 0], ["totalhearts", 1, 0], ["totalpoems", 1, 0], ["poemspercent", 1, 4], ["badgeavg", 1, 3]];
+              ["totalluck", 1, 4], ["totalperce", 1, 3], ["firstroll", 0, 0], ["currentstreak", 1, 0], ["longeststreak", 1, 0], ["totalhearts", 1, 0], ["totalpoems", 1, 0], ["poemspercent", 1, 4], ["badgeavg", 1, 3],
+              ...Object.keys(rawscore({})).map(id => [id, 1, 6])];
             const k = daylist.length - 1;
             if (k < 1) {
               for (const [id] of deltainfo) setdelta(id == "badgeavg" ? "badge-stats" : id, null);
