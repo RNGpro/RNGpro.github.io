@@ -1585,6 +1585,7 @@
               Object.assign(S, parts);
               S.totalluck = Math.cbrt(parts["raw-total"]);
               S.totalperce = zpercentile(S.totalluck);
+              S.maver = 1000 + 400 * S.totalluck;
               S.firstroll = Math.round(Date.parse(`${sub[0].day}T00:00:00Z`) / 86400000);
               const raw = chrono.slice(0, m);
               S.currentstreak = streak2(raw); S.longeststreak = streak(raw);
