@@ -473,6 +473,10 @@
         font-family: "Inter", sans-serif;
         font-size: 0.9rem;
       }
+      #filter-text {
+        margin-right: 1em;
+        text-align: center;
+      }
       #filter-status.shown {
         display: flex;
       }
@@ -1375,8 +1379,8 @@
         const status = document.querySelector("#filter-status");
         if (bfilter) {
           const name = emojis[bfilter]?.name ?? bfilter;
-          const prob = 100 / emojis[bfilter]?.ep ?? 0.5;
-          document.querySelector("#filter-text").innerHTML = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${(1/binomial(rolls.length, shown.length, prob)).toFixed(3)} chance to have exactly this many in that number of rolls`;
+          const prob = 100 / (emojis[bfilter]?.ep ?? 0.5);
+          document.querySelector("#filter-text").innerHTML = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${(1/binomial(shown.length, rolls.length, prob)).toFixed(3)} chance to have exactly this many in that number of rolls`;
           status.classList.add("shown");
         } else {
           status.classList.remove("shown");
