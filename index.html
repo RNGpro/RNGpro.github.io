@@ -1376,7 +1376,7 @@
         if (bfilter) {
           const name = emojis[bfilter]?.name ?? bfilter;
           const prob = 100 / emojis[bfilter]?.ep ?? 0.5;
-          document.querySelector("#filter-text").textContent = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${binomial(rolls.length, shown.length, prob).toFixed(3)} chance to have exactly this many in that number of rolls`;
+          document.querySelector("#filter-text").innerHTML = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${(1/binomial(rolls.length, shown.length, prob)).toFixed(3)} chance to have exactly this many in that number of rolls`;
           status.classList.add("shown");
         } else {
           status.classList.remove("shown");
