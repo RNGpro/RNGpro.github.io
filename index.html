@@ -642,6 +642,8 @@
         <option value="earliest">Earliest</option>
         <option value="lowest">Lowest EP</option>
         <option value="highest">Highest EP</option>
+        <option value="smallest">Smallest Number</option>
+        <option value="largest">Largest Number</option>
         <option value="most">Most Badges</option>
         <option value="least">Least Badges</option>
         <option value="hearted">Most hearted</option>
@@ -1358,6 +1360,8 @@
         if (mode == "earliest") rolls.sort((a,b) => new Date(a[3]).getTime() - new Date(b[3]).getTime());
         if (mode == "lowest") rolls.sort((a,b) => a[1] - b[1]);
         if (mode == "highest") rolls.sort((a,b) => b[1] - a[1]);
+        if (mode == "smallest") rolls.sort((a,b) => a[0] - b[0]);
+        if (mode == "largest") rolls.sort((a,b) => b[0] - a[0]);
         if (mode == "most") rolls.sort((a,b) => b[2] - a[2]);
         if (mode == "least") rolls.sort((a,b) => a[2] - b[2]);
         if (mode == "hearted") rolls.sort((a,b) => b[4] - a[4]);
