@@ -1064,10 +1064,6 @@
           return earnedEP;
         }
         function MiniScramble() {
-          if ((/012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210/gi).test(s)) return 0;
-          if ("0123456789".includes(sorted.join("")) && length > 1) return 0;
-          if (false) return 0;
-          if (false) return 0;
           for (let len = 3; len <= 5; len++) {
         		for (let i = 0; i <= s.length - len; i++) {
         			if (s.slice(i, i + len).split("").sort().every((d, i, a) => i == 0 || Math.abs(d - a[Number(i)-1]) == 1)) {badges.push("mini scramble"); return 579;}
