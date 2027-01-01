@@ -1385,7 +1385,7 @@
           const prob = 100 / emojis[bfilter]?.ep ?? 0.5;
           const x = -logchance(shown.length, rolls.length, prob) / Math.LN10;
           const odds = x < 15 ? (10 ** x).toFixed(3) : `${(10 ** (x % 1)).toFixed(3)}e+${Math.floor(x)}`;
-          document.querySelector("#filter-text").innerHTML = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${odds} chance to have at least this many in that number of rolls`;
+          document.querySelector("#filter-text").innerHTML = `Showing ${shown.length.toLocaleString()} of ${rolls.length.toLocaleString()} rolls with ${name}<br>1 in ${odds.includes("e") ? odds : parseFloat(odds).toLocaleString()} chance to have at least this many in that number of rolls`;
           status.classList.add("shown");
         } else {
           status.classList.remove("shown");
