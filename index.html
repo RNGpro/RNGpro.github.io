@@ -1399,6 +1399,7 @@
 
       async function load() {
         usernames = [...new Set(document.querySelector("#username").value.split(", ").map(u => u.trim()).filter(Boolean))];
+        document.querySelector("#loading").textContent = "Loading...";
         if (!usernames.length) return document.querySelector("#loading").textContent = "You think I can just check nothing?";
         if (usernames.some(u => u.includes(","))) return document.querySelector("#loading").textContent = "Parsing error. Did you separate the usernames with a comma and space?";
         let json;
@@ -1662,7 +1663,7 @@
               }
             }
           }
-          document.querySelector("#loading").textContent = username;
+          document.querySelector("#loading").textContent = usernames.join(", ");
           rolls = json.rolls.map(r => [r.number, r.totalScore, r.badgeCount, r.rolledAt.slice(0, 10), r.heartCount, r.poem, badges(Number(r.number))]);
           bfilter = null;
           badgec(rolls);
